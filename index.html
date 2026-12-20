@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AKTARA | 디지털 명함</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f3fbe8 0%, #fffbe6 50%, #e6f9ed 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --lime-main: #76e01b;
+      --lime-dark: #4fb300;
+      --gold-main: #f5c71a;
+      --gold-light: #fff3b0;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border-glow: rgba(118, 224, 27, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-gradient);
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--text-main);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* 배경 장식용 다이아몬드 도형 */
+    .bg-gem {
+      position: fixed;
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, rgba(118, 224, 27, 0.15), rgba(245, 199, 26, 0.15));
+      transform: rotate(45deg);
+      border-radius: 24px;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .gem-1 { top: -40px; left: -40px; }
+    .gem-2 { bottom: -50px; right: -30px; width: 240px; height: 240px; }
+
+    /* 메인 명함 카드 */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 2px solid #ffffff;
+      box-shadow: 
+        0 20px 40px rgba(79, 179, 0, 0.12),
+        0 0 0 1px var(--border-glow);
+      padding: 36px 28px 30px;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 
+        0 24px 48px rgba(79, 179, 0, 0.18),
+        0 0 0 2px var(--lime-main);
+    }
+
+    /* 상단 포인트 보석 아이콘 */
+    .top-diamond {
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, var(--gold-main), var(--lime-main));
+      transform: rotate(45deg);
+      margin: 0 auto 18px;
+      border-radius: 3px;
+      box-shadow: 0 2px 8px rgba(245, 199, 26, 0.5);
+    }
+
+    /* 프로필 이미지 영역 */
+    .avatar-wrapper {
+      position: relative;
+      width: 144px;
+      height: 144px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--lime-main), var(--gold-main));
+      box-shadow: 0 10px 24px rgba(118, 224, 27, 0.25);
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 50%;
+      background-color: #ffffff;
+      display: block;
+    }
+
+    /* 오드아이 상태 뱃지 */
+    .status-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: #ffffff;
+      border: 2px solid var(--lime-main);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lime-dark);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .eye-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .dot-green { width: 7px; height: 7px; border-radius: 50%; background: var(--lime-main); }
+    .dot-gold { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-main); }
+
+    /* 이름 및 타이틀 */
+    .name {
+      font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .role {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--lime-dark);
+      margin-bottom: 14px;
+    }
+
+    .bio {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      word-break: keep-all;
+    }
+
+    /* 태그 / 스킬 뱃지 */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 12px;
+      background: #f1fce4;
+      color: #3d8c00;
+      border: 1px solid #d4f5b0;
+    }
+
+    .tag.gold {
+      background: #fef9e1;
+      color: #a67c00;
+      border: 1px solid #fae896;
+    }
+
+    /* 링크 버튼 목록 */
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lime-main), #65c712);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(118, 224, 27, 0.3);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-main);
+      background: #fffdf5;
+      transform: translateY(-2px);
+    }
+
+    /* 하단 푸터 */
+    .footer {
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 복사 완료 알림 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+  </head>
+  <body>
+
+    <div class="bg-gem gem-1"></div>
+    <div class="bg-gem gem-2"></div>
+
+    <main class="card">
+      <div class="top-diamond"></div>
+
+      <!-- 캐릭터 이미지: 같은 폴더에 있는 이미지 파일명으로 수정하세요 -->
+      <div class="avatar-wrapper">
+        <img src="샤뇽.png" alt="아크타라 캐릭터 프로필" />
+        <div class="status-badge">
+          <span class="eye-dots">
+            <span class="dot-green"></span>
+            <span class="dot-gold"></span>
+          </span>
+          ONLINE
+        </div>
+      </div>
+
+      <h1 class="name">아크타라 (AKTARA)</h1>
+      <p class="role">Creator & Web Developer</p>
+      <p class="bio">
+        반갑습니다! 나만의 캐릭터와 웹 프로젝트를 만들어가는 아크타라의 디지털 명함입니다.
+      </p>
+
+      <div class="tags">
+        <span class="tag">#HTML5</span>
+        <span class="tag">#CSS3</span>
+        <span class="tag gold">#JavaScript</span>
+        <span class="tag">#JAVA</span>
+        <span class="tag gold">#Character</span>
+      </div>
+
+      <div class="links">
+        <!-- 실제 링크 주소(href)로 변경해서 사용하세요 -->
+        <a href="https://github.com/ArctaraFurry" target="_blank"
+          rel="noopener noreferrer" class="link-btn btn-primary">
+          GitHub 프로필 방문하기
+        </a>
+        <a href="https://github.com/ArctaraFurry" target="_blank" rel="noopener noreferrer"
+          class="link-btn btn-secondary">
+          포트폴리오 보러가기
+        </a>
+        <button type="button" class="link-btn btn-secondary"
+          onclick="copyContact()">
+          이메일 주소 복사하기
+        </button>
+      </div>
+
+      <footer class="footer">
+        <span>◆</span>
+        <span>© 2026 AKTARA. All rights reserved.</span>
+        <span>◆</span>
+      </footer>
+    </main>
+
+    <div id="toast" class="toast">이메일 주소가 클립보드에 복사되었습니다!</div>
+
+    <script>
+    function copyContact() {
+      // 실제 사용하실 이메일 주소로 변경하세요
+      const email = "beulladiseu@gmail.com";
+      navigator.clipboard.writeText(email).then(() => {
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2500);
+      });
+    }
+  </script>
+  </body>
+</html>
